@@ -16,6 +16,12 @@
 
 <style>
   .report-history {
+    color: var(--muted);
     font-size: 0.875rem;
+  }
+
+  .report-history a {
+    color: inherit;
+    text-decoration: underline;
   }
 </style>
