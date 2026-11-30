@@ -1,3 +1,5 @@
+import { DatabaseSync } from "node:sqlite";
+import { reportHistoryPlugin } from "./vite/report-history.ts";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig, createLogger } from "vite";
 
@@ -29,7 +31,13 @@ const onwarn = (warning, warn) => {
 };
 
 export default defineConfig({
-  plugins: [sveltekit()],
+  plugins: [
+    reportHistoryPlugin({
+      databasePaths: ["data.sqlite3"],
+      openSnapshot: (path) => new DatabaseSync(path, { readOnly: true }),
+    }),
+    sveltekit(),
+  ],
   customLogger: logger,
   server: {
     port: 3000,

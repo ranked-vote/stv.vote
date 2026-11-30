@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "cp data.sqlite3 static/data.sqlite3 && vite dev",
 		"prebuild": "STV_SVELTE_OUT_DIR=.svelte-kit-build svelte-kit sync",
-		"build": "bun scripts/generate-report-history.ts data.sqlite3 && cp data.sqlite3 static/data.sqlite3 && STV_SVELTE_OUT_DIR=.svelte-kit-build vite build",
+		"build": "cp data.sqlite3 static/data.sqlite3 && STV_SVELTE_OUT_DIR=.svelte-kit-build vite build",
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
