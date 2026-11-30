@@ -191,8 +191,6 @@
       {/if}
     </p>
 
-    <ReportHistory reportPath={`${report.info.jurisdictionPath}/${report.info.electionPath}/${report.info.office}`} />
-   
     {#if isSTV}
     <p>
       In STV, candidates who reach the <strong>quota</strong> ({quota?.toLocaleString()} votes)
@@ -217,6 +215,7 @@
       {/if}
     {/if}
 
+    <ReportHistory reportPath={`${report.info.jurisdictionPath}/${report.info.electionPath}/${report.info.office}`} />
   </div>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need to focus and scroll wide diagrams and tables.) -->
   <div class="rightCol visualization" role="region" aria-label="Vote totals" tabindex="0">
