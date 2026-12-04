@@ -136,8 +136,11 @@
     font-size: var(--text-small);
     color: var(--muted);
     max-width: 100%;
+    /* overflow-x: auto also clips vertically, so leave room for the
+       fraction's numerator and denominator. */
     overflow-x: auto;
-    margin-top: 0.5em;
+    padding-block: 0.6em;
+    margin-top: 0;
   }
 
   .reportHeader { margin-bottom: var(--space-12); }
