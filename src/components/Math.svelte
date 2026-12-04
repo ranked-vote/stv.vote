@@ -1,5 +1,6 @@
 <script lang="ts">
   import katex from 'katex';
+  import 'katex/dist/katex.min.css';
 
   export let formula: string;
   export let displayMode: boolean = false;
@@ -17,10 +18,6 @@
     }
   }
 </script>
-
-<svelte:head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.27/dist/katex.min.css" />
-</svelte:head>
 
 <span class="math" class:display={displayMode}>{@html html}</span>
 
