@@ -2,10 +2,11 @@ import { Database } from "bun:sqlite";
 import { existsSync } from "fs";
 import path from "path";
 
-// Portland OR STV results from CVR data (November 2024)
-// Source: https://multco.us/info/turnout-and-statistics-november-2024-general-election
+// Portland OR STV results from CVR data (November 2024 and November 2026)
+// Sources: https://multco.us/info/turnout-and-statistics-november-2024-general-election
+// and https://www.multco.us/info/turnout-and-statistics-november-2026-general-election
 //
-// All winners match the official final results (Dec 2, 2024):
+// All winners match the official final results (Dec 2, 2024 and Nov 30, 2026):
 // https://rcvresults.multco.us/
 // Our quotas are within a few votes of the official thresholds.
 const EXPECTED_PORTLAND_WINNERS = [
@@ -56,6 +57,30 @@ const EXPECTED_PORTLAND_WINNERS = [
 		officeName: "Councilor, District 4",
 		seats: 3,
 		winners: ["Olivia Clark", "Mitch Green", "Eric Zimmerman"],
+	},
+	{
+		year: 2026,
+		jurisdictionName: "Portland, OR",
+		electionName: "General Election",
+		officeName: "Auditor",
+		seats: 1,
+		winners: ["Simone Rede"],
+	},
+	{
+		year: 2026,
+		jurisdictionName: "Portland, OR",
+		electionName: "General Election",
+		officeName: "Councilor, District 3",
+		seats: 3,
+		winners: ["Steve Novick", "Angelita Morillo", "Tiffany Koyama Lane"],
+	},
+	{
+		year: 2026,
+		jurisdictionName: "Portland, OR",
+		electionName: "General Election",
+		officeName: "Councilor, District 4",
+		seats: 3,
+		winners: ["Mitch Green", "Olivia Clark", "Eric Zimmerman"],
 	},
 ];
 

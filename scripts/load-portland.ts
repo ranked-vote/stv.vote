@@ -14,54 +14,67 @@ import {
 import { computePairwiseTables } from "./compute-pairwise.js";
 import { existsSync } from "node:fs";
 
+interface Election {
+  year: number;
+  date: string;
+  electionPath: string;
+  electionName: string;
+  contests: Array<{ office: string; officeName: string; csvFile: string }>;
+}
+
 interface ElectionConfig {
   office: string;
   officeName: string;
   csvFile: string;
+  election: Election;
 }
 
-// Portland election configurations
-const PORTLAND_ELECTIONS: ElectionConfig[] = [
+const RAW = "raw-data/us/portland-or";
+
+// Portland elections. Cast vote records come from Multnomah County's
+// "Turnout and statistics" page for each election.
+const ELECTIONS: Election[] = [
   {
-    office: "mayor",
-    officeName: "Mayor",
-    csvFile:
-      "raw-data/us/portland-or/2024/City_of_Portland__Mayor_2024_11_29_17_26_12.cvr.csv.gz",
+    year: 2024,
+    date: "2024-11-05",
+    electionPath: "2024/11",
+    electionName: "General Election",
+    contests: [
+      ["mayor", "Mayor", "Mayor"],
+      ["auditor", "Auditor", "Auditor"],
+      ["councilor-district-1", "Councilor, District 1", "Councilor__District_1"],
+      ["councilor-district-2", "Councilor, District 2", "Councilor__District_2"],
+      ["councilor-district-3", "Councilor, District 3", "Councilor__District_3"],
+      ["councilor-district-4", "Councilor, District 4", "Councilor__District_4"],
+    ].map(([office, officeName, file]) => ({
+      office,
+      officeName,
+      csvFile: `${RAW}/2024/City_of_Portland__${file}_2024_11_29_17_26_12.cvr.csv.gz`,
+    })),
   },
   {
-    office: "auditor",
-    officeName: "Auditor",
-    csvFile:
-      "raw-data/us/portland-or/2024/City_of_Portland__Auditor_2024_11_29_17_26_12.cvr.csv.gz",
-  },
-  {
-    office: "councilor-district-1",
-    officeName: "Councilor, District 1",
-    csvFile:
-      "raw-data/us/portland-or/2024/City_of_Portland__Councilor__District_1_2024_11_29_17_26_12.cvr.csv.gz",
-  },
-  {
-    office: "councilor-district-2",
-    officeName: "Councilor, District 2",
-    csvFile:
-      "raw-data/us/portland-or/2024/City_of_Portland__Councilor__District_2_2024_11_29_17_26_12.cvr.csv.gz",
-  },
-  {
-    office: "councilor-district-3",
-    officeName: "Councilor, District 3",
-    csvFile:
-      "raw-data/us/portland-or/2024/City_of_Portland__Councilor__District_3_2024_11_29_17_26_12.cvr.csv.gz",
-  },
-  {
-    office: "councilor-district-4",
-    officeName: "Councilor, District 4",
-    csvFile:
-      "raw-data/us/portland-or/2024/City_of_Portland__Councilor__District_4_2024_11_29_17_26_12.cvr.csv.gz",
+    year: 2026,
+    date: "2026-11-03",
+    electionPath: "2026/11",
+    electionName: "General Election",
+    contests: [
+      ["auditor", "Auditor", "Auditor"],
+      ["councilor-district-3", "Councilor, District 3", "Council_District3"],
+      ["councilor-district-4", "Councilor, District 4", "Council_District4"],
+    ].map(([office, officeName, file]) => ({
+      office,
+      officeName,
+      csvFile: `${RAW}/2026/2026-11_Portland_${file}${file === "Auditor" ? "-" : "_"}Cast-Vote-Record.csv.gz`,
+    })),
   },
 ];
 
+const PORTLAND_ELECTIONS: ElectionConfig[] = ELECTIONS.flatMap((election) =>
+  election.contests.map((contest) => ({ ...contest, election })),
+);
+
 function loadElection(db: Database, config: ElectionConfig) {
-  console.log(`\nLoading ${config.officeName}...`);
+  console.log(`\nLoading ${config.officeName} ${config.election.year}...`);
 
   if (!existsSync(config.csvFile)) {
     console.log(`  Skipping: ${config.csvFile} not found`);
@@ -116,9 +129,8 @@ function loadElection(db: Database, config: ElectionConfig) {
       );
 
       // Build paths
-      const date = "2024-11-05";
+      const { date, electionPath, electionName, year } = config.election;
       const jurisdictionPath = "us/or/portland";
-      const electionPath = "2024/11";
       const path = `${jurisdictionPath}/${electionPath}`;
 
       // Insert report
@@ -132,14 +144,14 @@ function loadElection(db: Database, config: ElectionConfig) {
       `);
 
       const reportResult = insertReport.run(
-        `Portland ${config.officeName} 2024`,
+        `Portland ${config.officeName} ${year}`,
         date,
         jurisdictionPath,
         electionPath,
         config.office,
         config.officeName,
         "Portland, OR",
-        "General Election",
+        electionName,
         totalBallots,
         path,
         parseResult.seats,
