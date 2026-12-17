@@ -26,13 +26,14 @@ import { parseScotlandPreferenceProfile } from "./parse-scotland-preference-prof
 import { type Ballot, tabulateSTV } from "./tabulate-stv-cambridge.js";
 
 const BALLOT_DATA_DIR = "raw-data/uk/scotland/2022/SC2022_ballot_format";
-const BY_ELECTION_DATA_DIR = "raw-data/uk/scotland/2024";
+const BY_ELECTION_DATA_DIR = "raw-data/uk/scotland";
 
 interface ScotlandElection {
 	date: string;
 	electionPath: string;
 	electionName: string;
 	dataFormat: string;
+	includeFinalTransferStage?: boolean;
 }
 
 interface ScotlandByElection extends ScotlandElection {
@@ -50,7 +51,7 @@ const GENERAL_ELECTION_2022: ScotlandElection = {
 	dataFormat: "scotland-ballot-2022",
 };
 
-const BY_ELECTIONS_2024: ScotlandByElection[] = [
+const BY_ELECTIONS: ScotlandByElection[] = [
 	{
 		date: "2024-03-07",
 		electionPath: "2024/03",
@@ -83,6 +84,18 @@ const BY_ELECTIONS_2024: ScotlandByElection[] = [
 		councilSlug: "north-ayrshire",
 		electorate: 13392,
 		filename: "kilwinning.txt",
+	},
+	{
+		date: "2026-12-10",
+		electionPath: "2026/12",
+		electionName: "Council By-Election",
+		dataFormat: "scotland-preference-profile-2026",
+		councilDirectory: "east-ayrshire",
+		councilName: "East Ayrshire",
+		councilSlug: "east-ayrshire",
+		electorate: 11039,
+		includeFinalTransferStage: true,
+		filename: "cumnock-and-new-cumnock.txt",
 	},
 ];
 
@@ -144,6 +157,29 @@ function loadWard(
 
 	// Tabulate the election
 	const stvResult = tabulateSTV(tabulatorBallots, ward.seats, ward.candidates);
+
+	// Scottish counts show a final stage when the last candidate wins
+	// below quota. The tabulator records the election but stops at the transfer.
+	const winner = stvResult.winners[0];
+	const last = stvResult.rounds.at(-1);
+	if (
+		election.includeFinalTransferStage &&
+		ward.seats === 1 &&
+		last &&
+		stvResult.candidateVotes[winner]?.roundElected === stvResult.rounds.length + 1
+	) {
+		stvResult.rounds.push({
+			allocations: [
+				{ allocatee: winner, votes: last.continuingBallots },
+				{ allocatee: "X", votes: ward.totalBallots - last.continuingBallots },
+			],
+			continuingBallots: last.continuingBallots,
+			undervote: 0,
+			overvote: 0,
+			transfers: [],
+			electedThisRound: [winner],
+		});
+	}
 
 	// Compute pairwise preferences
 	const pairwiseResult = computePairwiseTables(
@@ -320,10 +356,11 @@ for (const council of councils) {
 	}
 }
 
-console.log("\nLoading Scotland 2024 by-elections...");
-for (const election of BY_ELECTIONS_2024) {
+console.log("\nLoading Scotland by-elections...");
+for (const election of BY_ELECTIONS) {
 	const filepath = join(
 		BY_ELECTION_DATA_DIR,
+		election.date.slice(0, 4),
 		election.councilDirectory,
 		election.filename,
 	);

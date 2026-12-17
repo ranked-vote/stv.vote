@@ -157,6 +157,15 @@ const EXPECTED_SCOTLAND_BY_ELECTION_WINNERS = [
 		seats: 1,
 		winners: ["Mary Hume"],
 	},
+	// East Ayrshire Council, Ward 8 declaration of results.
+	{
+		year: 2026,
+		jurisdictionName: "East Ayrshire, Scotland",
+		electionName: "Council By-Election",
+		officeName: "Cumnock and New Cumnock",
+		seats: 1,
+		winners: ["Billy Cooper"],
+	},
 ];
 
 // ACT Legislative Assembly (Hare-Clark) members elected, per Elections ACT.
@@ -693,6 +702,28 @@ describe("Scotland By-Election Winner Validation", () => {
 
 	beforeAll(() => {
 		reports = getReportsFromDatabase();
+	});
+
+	test("Cumnock 2026 matches all nine stages of the council count", () => {
+		const db = new Database("data.sqlite3", { readonly: true });
+		try {
+			const stages = db.query(`
+				SELECT a.votes AS cooper, x.votes AS exhausted
+				FROM reports r JOIN rounds s ON s.report_id = r.id
+				JOIN candidates c ON c.report_id = r.id AND c.name = 'Billy Cooper'
+				JOIN allocations a ON a.round_id = s.id AND a.allocatee = c.candidate_index
+				JOIN allocations x ON x.round_id = s.id AND x.allocatee = 'X'
+				WHERE r.path = 'gb/scotland/east-ayrshire/2026/12'
+					AND r.office = 'cumnock-and-new-cumnock'
+				ORDER BY s.round_number
+			`).values();
+			expect(stages).toEqual([
+				[741, 0], [741, 0], [741, 4], [751, 17], [762, 27],
+				[828, 130], [844, 263], [1098, 708], [1237, 1505],
+			]);
+		} finally {
+			db.close();
+		}
 	});
 
 	test.each(
