@@ -37,7 +37,7 @@ bun run dev
 ### Database
 
 - `bun run init-db`: initialize empty SQLite database with schema
-- `bun run load-scotland`: load Scotland 2022 and 2024 council election data
+- `bun run load-scotland`: load Scotland 2022, 2024 and 2026 council election data
 - `bun run load-portland`: load Portland OR November 2024 election data
 - `bun run load-albany`: load Albany CA November 2024 and November 2026 election data
 
@@ -126,6 +126,12 @@ Scotland council election data (`raw-data/scotland/2022/`) is made available und
 ### Scotland 2024 Council By-Elections
 
 The official [National Results Reporting Portal](https://stv-results.prorep.org.uk/by_elections.html) provides the 2024 preference profiles in `raw-data/uk/scotland/2024/`.
+
+### Scotland 2026 Council By-Election
+
+East Ayrshire Council [published the results](https://www.east-ayrshire.gov.uk/CouncilAndGovernment/ElectionsAndVoting/ElectionResults/ResultsforEastAyrshireCouncilLocalElections.aspx) on 11 December for the 10 December Cumnock and New Cumnock by-election. The text in `raw-data/uk/scotland/2026/east-ayrshire/` was extracted from the [preference profile PDF](https://www.east-ayrshire.gov.uk/Resources/PDF/E/elections2026/ward-8-preference-profile-report.pdf) with `pdftotext -layout` and page breaks removed. The council supplied the profile as a PDF. Any BLT reconstructed from it is derivative.
+
+The 445 weighted rankings cover 2,742 valid ballots without ballot-box identifiers. The [declaration](https://www.east-ayrshire.gov.uk/Resources/PDF/E/elections2026/ward-8-declaration-of-results.pdf) lists 35 additional rejected ballots. The [detailed results](https://www.east-ayrshire.gov.uk/Resources/PDF/E/elections2026/ward-8-detailed-results.pdf) give transfers and cumulative non-transferable votes for all nine stages.
 
 ### Portland OR November 2024 Elections
 
